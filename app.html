@@ -1,39 +1,138 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102b50">
-  <title>My ByteBack · Donate, reserve & follow along</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="brand.css">
-  <link rel="stylesheet" href="app.css?v=maturity-20261112">
-  <link rel="stylesheet" href="store.css?v=maturity-20261112">
-  <script src="qr.js" defer></script>
-  <script src="shop.js?v=maturity-20261112" defer></script>
-  <script src="app.js?v=maturity-20261112" defer></script>
-</head>
-<body class="workspace">
-  <a class="skip-link" href="#app-content">Skip to content</a>
-  <header class="app-header">
-    <a class="brand" href="index.html" aria-label="ByteBack home"><span class="brand-mark" aria-hidden="true">↻</span><span>byteback<span class="brand-dot">.</span></span></a>
-    <nav aria-label="App navigation">
-      <a href="#donate" data-route="donate">Donate a device</a>
-      <a href="#catalog" data-route="catalog">Find a computer</a>
-      <a href="#orders" data-route="orders">My ByteBack</a>
-      <a href="#operations" data-route="operations" id="operations-link" hidden>Operations</a>
-    </nav>
-    <button id="account" class="button button-small" type="button">Sign in</button>
-  </header>
-  <div id="mode-banner" class="mode-banner">Connecting to ByteBack…</div>
-  <main id="app-content" class="app-container" tabindex="-1">
-    <div id="notice" class="app-notice" role="status" hidden></div>
-    <div id="error" class="app-error" role="alert" hidden></div>
-    <div id="view"><p class="loading">Getting things ready…</p></div>
-    <noscript><p>This app needs JavaScript. Enable it to donate, reserve a computer, and manage orders.</p></noscript>
-  </main>
-  <footer class="app-footer"><span>Built by Isaac Fox for students in Provo.</span><p>Independent academic project. Not affiliated with, sponsored by, or endorsed by Brigham Young University.</p><a href="index.html">Back to the store ↗</a></footer>
-  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-body"></div><button class="close-modal" type="button" aria-label="Close dialog">×</button></dialog>
-  <div id="print-area"></div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153f36" />
+    <title>My ByteBack · Donate, reserve & follow along</title>
+    <link rel="icon" href="assets/byteback-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="app.css?v=marketplace-20261202" />
+    <link rel="stylesheet" href="store.css?v=marketplace-20261202" />
+    <link rel="stylesheet" href="byteback.css?v=marketplace-20261202" />
+    <script src="qr.js" defer></script>
+    <script src="shop.js?v=marketplace-20261202" defer></script>
+    <script src="app.js?v=marketplace-20261202" defer></script>
+  </head>
+  <body class="workspace">
+    <a class="skip-link" href="#app-content">Skip to content</a>
+    <header class="store-header bb-header">
+      <div class="store-topbar">
+        <a class="brand" href="index.html" aria-label="ByteBack home"
+          ><span class="brand-mark"
+            ><svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect
+                x="1"
+                y="1"
+                width="30"
+                height="30"
+                rx="9"
+                fill="currentColor"
+              />
+              <path
+                d="M10 8v16h7a4 4 0 0 0 0-8h-7m0-8h6a4 4 0 0 1 0 8"
+                fill="none"
+                stroke="#dcf27c"
+                stroke-width="3"
+              /></svg></span
+          ><span>byteback<span class="brand-dot">.</span></span></a
+        >
+        <form
+          class="store-search"
+          action="app.html?v=marketplace-20261202#catalog"
+          method="get"
+        >
+          <label class="sr-only" for="header-search">Search devices</label
+          ><input
+            id="header-search"
+            name="q"
+            type="search"
+            placeholder="Find a laptop, tablet or brand"
+          /><button type="submit" aria-label="Search devices">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="6" />
+              <path d="m15 15 5 5" />
+            </svg>
+          </button>
+        </form>
+        <div class="pickup-location">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+            <circle cx="12" cy="9" r="2" />
+          </svg>
+          <div>Local pickup<strong>Provo, Utah</strong></div>
+        </div>
+        <div class="header-actions">
+          <a
+            class="header-account"
+            href="app.html?v=marketplace-20261202#orders"
+            data-route="orders"
+            >My ByteBack</a
+          ><a
+            class="header-donate"
+            href="app.html?v=marketplace-20261202#donate"
+            data-route="donate"
+            >Donate a device</a
+          ><button id="account" class="text-button" type="button">
+            Sign in
+          </button>
+        </div>
+      </div>
+      <nav class="store-nav" aria-label="Device categories">
+        <a href="app.html?v=marketplace-20261202#catalog" data-route="catalog"
+          >All devices</a
+        ><a href="app.html?os=Windows&amp;type=Laptop#catalog">Windows</a
+        ><a href="app.html?os=macOS&amp;type=Laptop#catalog">MacBooks</a
+        ><a href="app.html?os=Linux#catalog">Linux</a
+        ><a href="app.html?budget=200#catalog">Under $200</a
+        ><a href="app.html?type=Tablet#catalog">Tablets</a
+        ><a
+          href="#operations"
+          data-route="operations"
+          id="operations-link"
+          hidden
+          >Operations</a
+        >
+      </nav>
+    </header>
+    <div id="mode-banner" class="mode-banner">Connecting to ByteBack…</div>
+    <main id="app-content" class="app-container" tabindex="-1">
+      <div id="notice" class="app-notice" role="status" hidden></div>
+      <div id="error" class="app-error" role="alert" hidden></div>
+      <div id="view"><p class="loading">Getting things ready…</p></div>
+      <noscript
+        ><p>
+          This app needs JavaScript. Enable it to donate, reserve a computer,
+          and manage orders.
+        </p></noscript
+      >
+    </main>
+    <footer class="app-footer">
+      <span>Built by Isaac Fox for students in Provo.</span>
+      <p>
+        Independent academic project. Not affiliated with, sponsored by, or
+        endorsed by Brigham Young University.
+      </p>
+      <a href="index.html">Back to the store</a>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div id="modal-body"></div>
+      <button class="close-modal" type="button" aria-label="Close dialog">
+        ×
+      </button>
+    </dialog>
+    <div id="print-area"></div>
+  </body>
 </html>

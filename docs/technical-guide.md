@@ -1,6 +1,6 @@
 # BYU ByteBack — functional MVP
 
-Turn community tech waste into educational opportunity for Provo-area college students. A blue marketplace storefront and a guided four-step donation app connect donors and students. Browse real reference photos, featured sliding panels, and recommendations by study purpose or budget. Personal donor notes and custom reward choices connect the two sides of the process.
+Turn community tech waste into educational opportunity for Provo-area college students. The marketplace and four-step donation app connect donors and students. Browse a compact feature panel and shared device cards, then use the catalog sidebar or mobile drawer to narrow the inventory. Personal donor notes and custom reward choices connect the two sides of the process.
 
 **Independent academic project; not affiliated with, sponsored by, or endorsed by Brigham Young University.**
 
@@ -33,8 +33,9 @@ The full app needs `server.py`. Live Server, `python -m http.server`, opening an
 - **Tracking:** saved activity timeline with dashboard refresh every 15 seconds. Carrier data is retrieved at most once per minute per active shipment. Carrier transit status and organizer-verified refurbishment progress remain separate.
 - **Management:** saved orders, edit notes/address before processing, cancel eligible orders, QR drop-off/pickup passes, printable summaries, unique receipts, and share prompts.
 - **Email:** automatic order/action receipts in a test inbox; STARTTLS SMTP delivery when live mode is configured. Failed delivery is visible and can be retried.
-- **Storefront:** three featured slides with arrows, keyboard controls, dots and optional autoplay; horizontally scrolling recommendations; seven brand collections (Apple, Dell, Lenovo/ThinkPad, HP, ASUS, Acer, Microsoft); OS shortcuts; Intel, AMD, NVIDIA and Apple silicon collections. Nine sample products share a single data source across the homepage and backend. Locally hosted, openly licensed reference photos have attribution on `image-credits.html`.
-- **Student flow:** searchable refurbished computer catalog with combinable brand, OS, CPU, graphics and budget filters, sorting by price or memory, shareable filter URLs, student eligibility acknowledgement, reservation, pickup pass, cancellation/restocking, and organizer-confirmed collection. Listed prices are due at pickup; no online payment processing.
+- **Storefront:** ByteBack uses a green-and-lime palette, a custom device mark, serif display headings and locally hosted Manrope interface text. A search-led header keeps Provo pickup, My ByteBack and Donate visible. A single short feature panel leads to six sample listings. Windows, MacBooks, Linux, budget and tablet shortcuts open filtered catalog URLs. Cards consistently show device type, OS, RAM, storage, price and local pickup.
+
+- **Student flow:** searchable device catalog with a desktop sidebar, mobile filter drawer, active filter chips, and combinable device type, brand, OS, RAM, storage, CPU, graphics and budget filters, sorting by price or memory, shareable filter URLs, student eligibility acknowledgement, reservation, pickup pass, cancellation/restocking, and organizer-confirmed collection. Listed prices are due at pickup; no online payment processing.
 - **Custom donor reward:** choose a personal $20 ByteBack credit or a $20 code to give to a friend. One code is issued per collected device, never just for submitting a donation. Personal codes work only for the donor; gift codes work for another student. Codes apply up to $20 to a priced reservation, have no cash value or remaining balance, are held during reservation, restored on cancellation, and used on collection. Demo credits are explicitly labeled.
 - **Personal touches:** optional first name and a note to the next student, with an explicit notice that these appear in the catalog. Donors receive a named welcome and a reward email after collection. No fabricated testimonials or campus partnerships.
 - **Organizer workflow:** configured organizer accounts can advance verified processing stages. A donation reaching “Ready for student” adds its devices to the catalog. Before publishing, the organizer enters verified specifications and a whole-dollar pickup price from $0 to $500; $0 makes the device free. Legacy API callers without listing details retain the free default. All devices in a donation must be collected before the donation is complete.
@@ -150,3 +151,7 @@ The donation overview has three short cards with separate number badges and head
 - **Level 2 - Repeatable:** online SQLite snapshots run on startup and hourly while the server runs, keep seven verified copies by default, and can be triggered from Operations. Each snapshot passes integrity checks and a non-destructive restore drill with row-count verification. Backup files are private and are never served by HTTP.
 
 See [the implementation notes and recovery runbook](tech-maturity-2026-11-12.md) for exact settings, restore commands and pilot limitations. Open **http://localhost:4173/app.html#operations**, sign in with a fictional address in local demo mode, and view Service health / Backups & recovery. GitHub Pages cannot run these Python operations; use the local server.
+
+## Marketplace refresh - December 2, 2026
+
+See [the changes and walkthrough evidence](marketplace-refresh-2026-12-02.md). The new inventory metadata columns migrate automatically on startup without replacing orders or inspection records.

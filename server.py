@@ -86,6 +86,13 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_orders_email_created ON orders(email, created);
         CREATE INDEX IF NOT EXISTS idx_messages_email_created ON messages(email, created);
         """)
+        columns = {row['name'] for row in db.execute('PRAGMA table_info(inventory_metadata)')}
+        for name, kind in [('device_type', 'TEXT'), ('storage', 'INTEGER')]:
+            if name not in columns:
+                db.execute('ALTER TABLE inventory_metadata ADD COLUMN ' + name + ' ' + kind)
+        db.execute('CREATE INDEX IF NOT EXISTS idx_metadata_type ON inventory_metadata(device_type)')
+        db.execute('CREATE INDEX IF NOT EXISTS idx_metadata_ram ON inventory_metadata(ram)')
+        db.execute('CREATE INDEX IF NOT EXISTS idx_metadata_storage ON inventory_metadata(storage)')
         if DEMO:
             for item in DEMO_CATALOG.values():
                 db.execute('INSERT INTO inventory VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,specs=excluded.specs,price=excluded.price',
@@ -102,6 +109,14 @@ def init_db():
                 listings = donor_data.get('listings', [])
                 inspection = listings[index].get('inspection', {}) if index < len(listings) else {}
             put_metadata(db, row['id'], catalog_attributes(dict(row), donor_data, inspection))
+        # Upgrade older metadata without replacing organizer-entered inspection data.
+        for row in db.execute('SELECT i.*, m.data AS metadata_json FROM inventory i JOIN inventory_metadata m ON m.id=i.id WHERE m.device_type IS NULL OR m.storage IS NULL').fetchall():
+            donor = db.execute('SELECT data FROM orders WHERE id=?', (row['source'],)).fetchone()
+            donor_data = json.loads(donor['data']) if donor else None
+            attrs = catalog_attributes(dict(row), donor_data)
+            attrs.update(json.loads(row['metadata_json']))
+            put_metadata(db, row['id'], attrs)
+
 
 
 
@@ -119,15 +134,23 @@ def catalog_attributes(item, donor=None, inspection=None):
     }.items():
         attrs[key] = next((label for label, terms in choices if any(term in text for term in terms)), '')
     ram = re.search(r'(\d+)\s*gb\s*ram', text)
-    attrs.update({'ram': int(ram.group(1)) if ram else 0, 'photo': '', 'inspection': inspection or {}})
+    storage = re.search(r'(\d+)\s*(gb|tb)\s*(?:ssd|hdd|storage)', text)
+    kind = 'Tablet' if any(term in text for term in ['ipad', 'tablet']) else 'Desktop' if 'desktop' in text else 'Laptop' if any(term in text for term in ['laptop', 'thinkpad', 'macbook', 'elitebook', 'latitude', 'swift', 'zephyrus']) else 'Unknown'
+    if donor:
+        index = int(item['id'].rsplit('-', 1)[1])
+        devices = donor.get('devices', [])
+        if index < len(devices):
+            kind = devices[index]['type']
+    attrs.update({'type': kind, 'storage': int(storage.group(1)) * (1024 if storage.group(2) == 'tb' else 1) if storage else 0,
+                  'ram': int(ram.group(1)) if ram else 0, 'photo': '', 'inspection': inspection or {}})
     if donor:
         attrs.update({'student_note': donor.get('student_note', ''), 'donor_name': donor.get('first_name', '') or 'A fellow student'})
     return attrs
 
 
 def put_metadata(db, item_id, attrs):
-    db.execute('INSERT OR REPLACE INTO inventory_metadata VALUES (?,?,?,?,?,?,?)',
-               (item_id, attrs.get('brand', 'Other'), attrs.get('os', ''), attrs.get('cpu', ''), attrs.get('gpu', ''), attrs.get('ram', 0), json.dumps(attrs)))
+    db.execute('INSERT OR REPLACE INTO inventory_metadata (id,brand,os,cpu,gpu,ram,data,device_type,storage) VALUES (?,?,?,?,?,?,?,?,?)',
+               (item_id, attrs.get('brand', 'Other'), attrs.get('os', ''), attrs.get('cpu', ''), attrs.get('gpu', ''), attrs.get('ram', 0), json.dumps(attrs), attrs.get('type', 'Unknown'), attrs.get('storage', 0)))
 
 
 def catalog_page(url):
@@ -142,7 +165,7 @@ def catalog_page(url):
     require(budget is None or 0 <= budget <= 1000000, 'Use a valid budget.')
     sort = value('sort', 'default')
     require(sort in ['default', 'low', 'high', 'ram'], 'Choose a valid sort order.')
-    fields = {'brand': 'm.brand', 'os': 'm.os', 'cpu': 'm.cpu', 'gpu': 'm.gpu'}
+    fields = {'brand': 'm.brand', 'os': 'm.os', 'cpu': 'm.cpu', 'gpu': 'm.gpu', 'type': 'm.device_type', 'ram': 'm.ram', 'storage': 'm.storage'}
 
     def where(exclude=None):
         clauses, arguments = ["i.state='available'", "(? OR i.id NOT LIKE 'demo-%')"], [DEMO]
@@ -388,6 +411,8 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def end_headers(self):
+        if not urlsplit(getattr(self, 'path', '')).path.startswith('/api/'):
+            self.send_header('Cache-Control', 'no-store')
         if getattr(self, 'request_id', None):
             self.send_header('X-Request-ID', self.request_id)
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -433,7 +458,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path.startswith('/api/'):
             return self.dispatch('GET', path)
-        allowed = {'/', '/index.html', '/app.html', '/styles.css', '/brand.css', '/store.css', '/store.js', '/shop.js', '/catalog-data.json', '/image-credits.html', '/playbook.html', '/playbook.css', '/playbook.js', '/script.js', '/app.css', '/app.js', '/qr.js'}
+        allowed = {'/', '/index.html', '/app.html', '/styles.css', '/brand.css', '/byteback.css', '/store.css', '/store.js', '/shop.js', '/catalog-data.json', '/image-credits.html', '/playbook.html', '/playbook.css', '/playbook.js', '/script.js', '/app.css', '/app.js', '/qr.js'}
         # Explicit allowlist: never serve .env, SQLite, source files, or .git.
         if path not in allowed and path not in {'/assets/' + p.name for p in (ROOT / 'assets').iterdir() if p.is_file()}:
             return self.send_error(404)
@@ -441,7 +466,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         path = urlsplit(self.path).path
-        allowed = {'/', '/index.html', '/app.html', '/styles.css', '/brand.css', '/store.css', '/store.js', '/shop.js', '/catalog-data.json', '/image-credits.html', '/playbook.html', '/playbook.css', '/playbook.js', '/script.js', '/app.css', '/app.js', '/qr.js'}
+        allowed = {'/', '/index.html', '/app.html', '/styles.css', '/brand.css', '/byteback.css', '/store.css', '/store.js', '/shop.js', '/catalog-data.json', '/image-credits.html', '/playbook.html', '/playbook.css', '/playbook.js', '/script.js', '/app.css', '/app.js', '/qr.js'}
         if path not in allowed and path not in {'/assets/' + p.name for p in (ROOT / 'assets').iterdir() if p.is_file()}:
             return self.send_error(404)
         super().do_HEAD()

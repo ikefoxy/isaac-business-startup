@@ -66,3 +66,18 @@ test('unavailable inventory does not leave selectable empty filters', () => {
   assert.ok(!shop.facets(available).gpu.includes('NVIDIA'));
   for (const values of Object.values(shop.facets([]))) assert.equal(values.length, 0);
 });
+
+
+test('device categories, RAM and storage match the exact selected values', () => {
+  const windows = shop.filter(items, { type: 'Laptop', os: 'Windows', budget: '200', ram: '16', storage: '512' });
+  assert.deepEqual(Array.from(windows, p => p.id), ['demo-hp']);
+  const tablets = shop.filter(items, { type: 'Tablet', ram: '3', storage: '32' });
+  assert.deepEqual(Array.from(tablets, p => p.id), ['demo-ipad']);
+  assert.equal(shop.filter(items, { type: 'Tablet', storage: '512' }).length, 0);
+  assert.deepEqual(Array.from(shop.facets(items, {type: 'Tablet'}).storage), ['32']);
+  assert.match(shop.inspectionDetails({}), /Unknown/);
+  const card = shop.card(tablets[0]);
+  assert.match(card, /View device/);
+  assert.match(card, /Tablet/);
+  assert.match(card, /32 GB storage/);
+});

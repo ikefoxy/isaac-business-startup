@@ -326,6 +326,20 @@ class MVPTests(unittest.TestCase):
         _,clamped=self.alice.request('GET','/api/catalog?page=999')
         self.assertEqual(clamped['page'],2)
 
+    def test_device_type_ram_storage_filters_and_asset(self):
+        status, result = self.alice.request('GET', '/api/catalog?type=Laptop&os=Windows&budget=200&ram=16&storage=512')
+        self.assertEqual(status, 200)
+        self.assertEqual([p['id'] for p in result['items']], ['demo-hp'])
+        self.assertEqual(result['facets']['type'], ['Laptop'])
+        _, tablets = self.alice.request('GET', '/api/catalog?type=Tablet')
+        self.assertEqual([p['id'] for p in tablets['items']], ['demo-ipad'])
+        self.assertEqual((tablets['items'][0]['ram'], tablets['items'][0]['storage']), (3, 32))
+        _, mismatch = self.alice.request('GET', '/api/catalog?type=Tablet&storage=512')
+        self.assertEqual(mismatch['total'], 0)
+        _, sorted_items = self.alice.request('GET', '/api/catalog?os=Windows&budget=200&sort=high')
+        self.assertEqual([p['price'] for p in sorted_items['items']], [189, 179])
+        self.assertEqual(self.alice.request('GET', '/byteback.css')[0], 200)
+
     def test_catalog_payload_stays_bounded_with_large_inventory(self):
         with server.connect() as db:
             for i in range(200):

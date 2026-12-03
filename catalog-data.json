@@ -24,7 +24,8 @@
       "battery_health": 88,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-thinkpad",
@@ -51,7 +52,8 @@
       "battery_health": 82,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-dell",
@@ -78,7 +80,8 @@
       "battery_health": 86,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-thinkpad-amd",
@@ -105,7 +108,8 @@
       "battery_health": 91,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-hp",
@@ -132,7 +136,8 @@
       "battery_health": 84,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-asus",
@@ -159,7 +164,8 @@
       "battery_health": 88,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-surface",
@@ -185,7 +191,8 @@
       "battery_health": 82,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-acer",
@@ -212,7 +219,8 @@
       "battery_health": 86,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Laptop"
   },
   {
     "id": "demo-ipad",
@@ -238,6 +246,7 @@
       "battery_health": 91,
       "battery_status": "Measured capacity vs. design capacity",
       "accessories": "Compatible charger included; no other accessories."
-    }
+    },
+    "type": "Tablet"
   }
 ]
